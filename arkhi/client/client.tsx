@@ -57,7 +57,7 @@ const attributesMap = (attributes: NamedNodeMap) => {
 	return attrs;
 };
 
-const explore = (parentNode: Node) => {
+const explore = (parentNode: Node, ignoreAnchor = false) => {
 	const siblings: JSX.Element[] = [];
 	let currentNode = parentNode.firstChild;
 
@@ -80,7 +80,7 @@ const explore = (parentNode: Node) => {
 			const props = propsMap[propsID];
 
 			if (islandID === "Link_") {
-				const childTree = explore(currentNode);
+				const childTree = explore(currentNode, true);
 				siblings.push(
 					<Link
 						href={(currentNode as HTMLAnchorElement).href}
@@ -100,7 +100,8 @@ const explore = (parentNode: Node) => {
 			continue;
 		}
 
-		const childTree = explore(currentNode);
+		const isAnchor = currentNode.nodeName === "A";
+		const childTree = explore(currentNode, ignoreAnchor || isAnchor);
 
 		if (currentNode.nodeName === "BR") {
 			siblings.push(<br {...Object.fromEntries(attributes)} />);
@@ -114,7 +115,7 @@ const explore = (parentNode: Node) => {
 			continue;
 		}
 
-		if (currentNode.nodeName === "A") {
+		if (isAnchor && !ignoreAnchor) {
 			siblings.push(
 				<Link
 					href={(currentNode as HTMLAnchorElement).href}
